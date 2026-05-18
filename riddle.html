@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Riddle Narasi — Sanctuary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Raleway:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --void:#050508;--deep:#0A0A12;--surface:#0F0F1A;--surface2:#141420;
+      --silver:#C8C8D8;--silver-dim:#7A7A8E;--white:#F0F0F8;
+      --gold:#C9A84C;--gold-dim:#8A6E2E;--glow:#7B6EAE;
+      --border:rgba(200,200,216,0.08);--border-bright:rgba(200,200,216,0.2);
+      --success:#4CAF82;--error:#E07070;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--void);color:var(--silver);font-family:'Raleway',sans-serif;font-weight:300;min-height:100vh;cursor:none}
+    #cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s}
+    #cur-ring{position:fixed;width:32px;height:32px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.4;transition:width .3s,height .3s}
+    #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 3rem;background:linear-gradient(to bottom,rgba(5,5,8,.95),transparent)}
+    .nav-logo{font-family:'Cinzel',serif;font-size:1rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:.5rem}
+    .nav-back{font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--silver-dim);text-decoration:none;border:1px solid var(--border);padding:.4rem 1rem;transition:all .3s}
+    .nav-back:hover{color:var(--gold);border-color:var(--gold-dim)}
+
+    .page-hero{position:relative;z-index:10;text-align:center;padding:9rem 2rem 4rem}
+    .page-hero::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(123,110,174,.15) 0%,transparent 70%);pointer-events:none}
+    .page-eyebrow{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem;opacity:0;animation:fadeUp .7s ease .2s forwards}
+    .page-title{font-family:'Cinzel',serif;font-size:clamp(2rem,6vw,4.5rem);font-weight:700;color:var(--white);letter-spacing:.08em;text-shadow:0 0 60px rgba(123,110,174,.4);margin-bottom:.8rem;opacity:0;animation:fadeUp .7s ease .4s forwards}
+    .page-desc{font-family:'Crimson Pro',serif;font-style:italic;font-size:1.1rem;color:var(--silver-dim);max-width:520px;margin:0 auto;line-height:1.8;opacity:0;animation:fadeUp .7s ease .6s forwards}
+
+    .main{position:relative;z-index:10;max-width:780px;margin:0 auto;padding:0 2rem 6rem}
+
+    /* HUD */
+    .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;padding:1rem 1.5rem;background:var(--surface);border:1px solid var(--border);flex-wrap:wrap;gap:1rem;opacity:0;animation:fadeUp .7s ease .8s forwards}
+    .hud-item{text-align:center}
+    .hud-val{font-family:'Cinzel',serif;font-size:1.5rem;font-weight:700;color:var(--white);line-height:1}
+    .hud-val.gold{color:var(--gold)}
+    .hud-label{font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--silver-dim);margin-top:.3rem}
+
+    /* PROGRESS BAR */
+    .progress-wrap{margin-bottom:2rem;opacity:0;animation:fadeUp .7s ease .9s forwards}
+    .progress-label{display:flex;justify-content:space-between;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--silver-dim);margin-bottom:.5rem}
+    .progress-bar{height:2px;background:var(--border);position:relative;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(to right,var(--gold-dim),var(--gold));transition:width .6s ease;width:0%}
+
+    /* RIDDLE CARD */
+    .riddle-card{background:var(--surface);border:1px solid var(--border);padding:2.5rem;position:relative;overflow:hidden;opacity:0;animation:fadeUp .7s ease 1s forwards}
+    .riddle-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--glow),transparent)}
+    .riddle-num{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--silver-dim);margin-bottom:1rem}
+    .riddle-story{font-family:'Crimson Pro',serif;font-size:1.1rem;line-height:1.85;color:var(--silver);margin-bottom:2rem;border-left:2px solid var(--gold-dim);padding-left:1.2rem;font-style:italic}
+    .riddle-question{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;color:var(--white);margin-bottom:1.5rem}
+
+    /* OPTIONS */
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:2rem}
+    .opt-btn{background:var(--deep);border:1px solid var(--border);color:var(--silver);font-family:'Raleway',sans-serif;font-size:.88rem;font-weight:300;padding:1rem 1.2rem;text-align:left;cursor:none;transition:all .3s;position:relative;overflow:hidden}
+    .opt-btn::before{content:'';position:absolute;inset:0;background:rgba(201,168,76,.05);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+    .opt-btn:hover:not(:disabled){border-color:var(--gold-dim);color:var(--white)}
+    .opt-btn:hover:not(:disabled)::before{transform:scaleX(1)}
+    .opt-btn:disabled{cursor:not-allowed}
+    .opt-btn.correct{border-color:var(--success);background:rgba(76,175,130,.1);color:var(--success)}
+    .opt-btn.wrong{border-color:var(--error);background:rgba(224,112,112,.08);color:var(--error)}
+    .opt-btn.reveal{border-color:var(--success);background:rgba(76,175,130,.06);color:var(--success);opacity:.7}
+    .opt-letter{font-family:'Cinzel',serif;font-size:.7rem;font-weight:700;color:var(--gold);margin-right:.6rem}
+
+    /* HINT */
+    .hint-wrap{margin-bottom:1.5rem}
+    .hint-btn{display:inline-flex;align-items:center;gap:.5rem;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--silver-dim);background:none;border:1px solid var(--border);padding:.4rem 1rem;cursor:none;transition:all .3s}
+    .hint-btn:hover:not(:disabled){border-color:var(--glow);color:#9B8ECC}
+    .hint-btn:disabled{opacity:.4}
+    .hint-text{margin-top:.8rem;font-family:'Crimson Pro',serif;font-style:italic;font-size:.95rem;color:#9B8ECC;padding:.8rem 1rem;border:1px solid rgba(123,110,174,.2);background:rgba(123,110,174,.05);display:none}
+    .hint-text.show{display:block;animation:fadeUp .4s ease}
+
+    /* FEEDBACK */
+    .feedback{padding:1.2rem;margin-bottom:1.5rem;font-family:'Crimson Pro',serif;font-size:1rem;line-height:1.7;display:none;border-left:3px solid}
+    .feedback.correct{border-color:var(--success);background:rgba(76,175,130,.06);color:var(--success)}
+    .feedback.wrong{border-color:var(--error);background:rgba(224,112,112,.06);color:var(--silver)}
+
+    /* NAV BUTTONS */
+    .card-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+    .nav-btn{display:inline-flex;align-items:center;gap:.6rem;font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;padding:.8rem 1.8rem;border:none;cursor:none;transition:all .3s}
+    .nav-btn.next{background:var(--gold);color:var(--void)}
+    .nav-btn.next:hover{background:var(--white);transform:translateY(-2px)}
+    .nav-btn.next:disabled{opacity:.3;transform:none}
+    .nav-btn.prev{background:none;border:1px solid var(--border);color:var(--silver-dim)}
+    .nav-btn.prev:hover{border-color:var(--silver);color:var(--white)}
+    .nav-btn.prev:disabled{opacity:.3}
+
+    /* RESULT SCREEN */
+    #result-screen{display:none;position:relative;z-index:10;max-width:600px;margin:0 auto;padding:2rem 2rem 6rem;text-align:center}
+    .result-card{background:var(--surface);border:1px solid var(--border);padding:3rem;position:relative;overflow:hidden}
+    .result-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+    .result-icon{font-size:4rem;margin-bottom:1.5rem;animation:floatIcon 3s ease-in-out infinite}
+    @keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .result-title{font-family:'Cinzel',serif;font-size:2rem;font-weight:700;color:var(--white);margin-bottom:.6rem}
+    .result-score{font-family:'Cinzel',serif;font-size:3.5rem;font-weight:900;color:var(--gold);line-height:1;margin-bottom:.5rem}
+    .result-sub{font-family:'Crimson Pro',serif;font-style:italic;font-size:1.1rem;color:var(--silver-dim);margin-bottom:2rem;line-height:1.6}
+    .result-grade{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;padding:.4rem 1.2rem;border:1px solid;display:inline-block;margin-bottom:2rem}
+    .result-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .res-btn{font-family:'Cinzel',serif;font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;padding:.8rem 2rem;cursor:none;transition:all .3s;text-decoration:none}
+    .res-btn.primary{background:var(--gold);color:var(--void);border:none}
+    .res-btn.primary:hover{background:var(--white);transform:translateY(-2px)}
+    .res-btn.secondary{border:1px solid var(--border);color:var(--silver-dim);background:none}
+    .res-btn.secondary:hover{border-color:var(--silver);color:var(--white)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media(max-width:600px){
+      nav{padding:1rem 1.2rem}
+      .page-hero{padding:7rem 1.2rem 3rem}
+      .main{padding:0 1.2rem 4rem}
+      .riddle-card{padding:1.5rem}
+      .options{grid-template-columns:1fr}
+      .card-nav{flex-direction:column}
+      .nav-btn{width:100%;justify-content:center}
+    }
+  </style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<nav>
+  <a class="nav-logo" href="index.html">🦋 Sanctuary</a>
+  <a class="nav-back" href="index.html">← Kembali</a>
+</nav>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="page-hero">
+    <p class="page-eyebrow">Mini Game</p>
+    <h1 class="page-title">Riddle Narasi</h1>
+    <p class="page-desc">Baca narasi dengan seksama, lalu jawab pertanyaan tersembunyi di dalamnya. Setiap kata adalah petunjuk.</p>
+  </div>
+
+  <main class="main">
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-item">
+        <div class="hud-val" id="hud-q">1</div>
+        <div class="hud-label">Soal</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-val gold" id="hud-score">0</div>
+        <div class="hud-label">Skor</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-val" id="hud-correct">0</div>
+        <div class="hud-label">Benar</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-val" id="hud-hint">3</div>
+        <div class="hud-label">Hint Tersisa</div>
+      </div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>Progress</span>
+        <span id="prog-text">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+
+    <!-- RIDDLE CARD -->
+    <div class="riddle-card" id="riddle-card">
+      <div class="riddle-num" id="riddle-num">Soal 1 dari 8</div>
+      <div class="riddle-story" id="riddle-story"></div>
+      <div class="riddle-question" id="riddle-question"></div>
+
+      <div class="hint-wrap">
+        <button class="hint-btn" id="hint-btn" onclick="useHint()">
+          💡 Gunakan Hint (<span id="hint-left">3</span> tersisa)
+        </button>
+        <div class="hint-text" id="hint-text"></div>
+      </div>
+
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="card-nav">
+        <button class="nav-btn prev" id="prev-btn" onclick="prevQ()" disabled>← Sebelumnya</button>
+        <button class="nav-btn next" id="next-btn" onclick="nextQ()" disabled>Selanjutnya →</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-card">
+    <div class="result-icon" id="res-icon">🦋</div>
+    <div class="result-title" id="res-title">Selesai!</div>
+    <div class="result-score" id="res-score">0</div>
+    <div class="result-sub" id="res-sub"></div>
+    <div class="result-grade" id="res-grade"></div>
+    <div class="result-actions">
+      <button class="res-btn primary" onclick="restartGame()">↺ Main Lagi</button>
+      <a class="res-btn secondary" href="index.html">← Kembali ke Beranda</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── RIDDLES DATA ──
+  const RIDDLES = [
+    {
+      story: `Malam itu, Ariel menemukan sebuah kotak tua di loteng rumahnya. Di dalamnya, ada sebuah jam yang jarumnya berputar terbalik. Di samping jam itu, tertulis sebuah pesan: "Waktu tak pernah kembali, tapi ingatan selalu menunggu." Ariel menatap jam itu lama sekali, lalu tersenyum.`,
+      question: "Apa yang ditemukan Ariel di dalam kotak tua itu?",
+      options: ["Foto lawas keluarganya", "Sebuah jam dengan jarum terbalik", "Surat cinta yang belum terkirim", "Kunci yang tidak dikenal"],
+      answer: 1,
+      hint: "Perhatikan benda yang memiliki sifat berbeda dari biasanya.",
+      explanation: "Ariel menemukan jam yang jarumnya berputar terbalik — simbol waktu yang tak bisa diputar kembali."
+    },
+    {
+      story: `Di tepi danau yang sunyi, seorang gadis bernama Nara selalu datang membawa sepucuk surat. Ia tak pernah mengirimnya. Setiap kali angin bertiup, ia melipatnya lagi dan menyimpannya di saku kirinya — dekat jantung. Hari ini, untuk pertama kali, ia menaruhnya di bawah batu besar di tepi danau.`,
+      question: "Apa yang dilakukan Nara dengan suratnya hari ini yang berbeda dari biasanya?",
+      options: ["Ia membakarnya", "Ia akhirnya mengirimnya ke pos", "Ia menyimpannya di bawah batu", "Ia memberikannya pada seseorang"],
+      answer: 2,
+      hint: "Perhatikan apa yang berubah dari kebiasaan Nara yang biasa.",
+      explanation: "Biasanya ia menyimpan surat di saku — tapi hari ini ia menaruhnya di bawah batu besar."
+    },
+    {
+      story: `Raka adalah seorang penulis yang tak pernah menulis dengan tinta hitam. Ia selalu menggunakan tinta biru, katanya agar ceritanya terasa seperti langit. Namun suatu hari, seseorang mencuri semua tinta birunya. Malam itu, Raka menulis karya terbaiknya.`,
+      question: "Dengan tinta warna apa Raka biasanya menulis?",
+      options: ["Merah", "Hitam", "Biru", "Ungu"],
+      answer: 2,
+      hint: "Warna ini disebutkan Raka karena alasan yang poetic.",
+      explanation: "Raka selalu menggunakan tinta biru karena menurutnya tinta itu membuat ceritanya terasa seperti langit."
+    },
+    {
+      story: `Di Perpustakaan Abadi, ada aturan tak tertulis: siapa yang mengambil buku terlarang di rak paling atas harus meninggalkan sesuatu sebagai gantinya. Lyra mengambil buku berjudul 'Suara yang Hilang' dan meninggalkan cincin peraknya. Keesokan harinya, cincin itu sudah tidak ada — tapi buku itu masih di tangannya.`,
+      question: "Apa yang Lyra tinggalkan sebagai pengganti buku yang ia ambil?",
+      options: ["Sebuah puisi", "Cincin peraknya", "Foto dirinya", "Sepucuk surat"],
+      answer: 1,
+      hint: "Benda ini terbuat dari logam berharga berwarna terang.",
+      explanation: "Lyra meninggalkan cincin peraknya sebagai pengganti buku 'Suara yang Hilang'."
+    },
+    {
+      story: `Setiap tengah malam, lampu di kamar pojok lantai tiga selalu menyala sendiri. Penghuni asrama sudah terbiasa. Mereka tahu itu kamar Sena — gadis yang suka membaca sampai fajar. Tapi malam ini berbeda: kamar itu gelap, dan di bawah pintunya ada secarik kertas bertuliskan 'Aku sudah selesai.'`,
+      question: "Mengapa lampu kamar pojok lantai tiga biasanya selalu menyala tengah malam?",
+      options: ["Ada hantu yang menghuni kamar itu", "Sena selalu membaca sampai fajar", "Lampunya rusak dan tidak bisa dimatikan", "Ada ritual khusus penghuni asrama"],
+      answer: 1,
+      hint: "Aktivitas ini umum dilakukan oleh para kutu buku.",
+      explanation: "Lampu itu selalu menyala karena Sena — sang penghuni — selalu membaca hingga fajar tiba."
+    },
+    {
+      story: `"Kata-kata adalah peluru," kata sang guru. Murid-muridnya mencatat. Tapi Rein tidak. Ia menatap langit-langit dan berkata pelan, "Bagiku, kata-kata adalah sayap." Guru itu terdiam, lalu tersenyum — untuk pertama kalinya dalam dua puluh tahun mengajar.`,
+      question: "Apa perumpamaan Rein untuk kata-kata?",
+      options: ["Peluru", "Pedang", "Sayap", "Api"],
+      answer: 2,
+      hint: "Perumpamaan Rein berkaitan dengan kemampuan untuk terbang.",
+      explanation: "Sementara sang guru menyebut kata-kata sebagai peluru, Rein memiliki pandangan berbeda: kata-kata adalah sayap."
+    },
+    {
+      story: `Pulau Cermin hanya muncul saat bulan purnama. Penduduk sekitar tahu: siapapun yang melihat bayangan dirinya di danau pulau itu akan melihat versi terbaik dari dirinya — bukan yang ada, tapi yang mungkin ada. Miko pergi ke sana malam itu. Ia melihat bayangannya tersenyum duluan.`,
+      question: "Apa yang akan dilihat seseorang jika melihat bayangannya di danau Pulau Cermin?",
+      options: ["Masa lalu mereka yang paling kelam", "Ketakutan terbesar mereka", "Versi terbaik dari diri mereka", "Orang yang paling mereka rindukan"],
+      answer: 2,
+      hint: "Ini bukan tentang apa yang ada — tapi tentang apa yang mungkin.",
+      explanation: "Danau Pulau Cermin menampilkan versi terbaik dari diri pengamatnya — bukan yang nyata, tapi yang potensial."
+    },
+    {
+      story: `Dalam kompetisi menulis itu, semua peserta mendapat kertas putih kecuali satu orang: seorang anak bernama Clio yang mendapat kertas hitam. Juri berkata itu adalah kekeliruan. Clio hanya tersenyum dan mulai menulis dengan tinta perak. Saat pengumuman, esainya adalah satu-satunya yang dibaca ulang oleh semua juri.`,
+      question: "Dengan tinta warna apa Clio menulis di kertas hitamnya?",
+      options: ["Tinta emas", "Tinta putih", "Tinta perak", "Tinta merah"],
+      answer: 2,
+      hint: "Warna ini cocok untuk menulis di atas kegelapan — seperti bintang.",
+      explanation: "Clio menulis dengan tinta perak di kertas hitamnya — hasilnya menjadi karya yang paling mengesankan."
+    }
+  ];
+
+  // ── STATE ──
+  let current = 0;
+  let score = 0;
+  let correct = 0;
+  let hintsLeft = 3;
+  let answered = new Array(RIDDLES.length).fill(null); // null | index chosen
+  let hintUsed = new Array(RIDDLES.length).fill(false);
+
+  function renderQuestion() {
+    const r = RIDDLES[current];
+    document.getElementById('hud-q').textContent = current + 1;
+    document.getElementById('hud-score').textContent = score;
+    document.getElementById('hud-correct').textContent = correct;
+    document.getElementById('hud-hint').textContent = hintsLeft;
+    document.getElementById('hint-left').textContent = hintsLeft;
+    document.getElementById('riddle-num').textContent = `Soal ${current + 1} dari ${RIDDLES.length}`;
+    document.getElementById('riddle-story').textContent = r.story;
+    document.getElementById('riddle-question').textContent = r.question;
+    document.getElementById('hint-text').textContent = r.hint;
+
+    // progress
+    const pct = Math.round((current / RIDDLES.length) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-text').textContent = pct + '%';
+
+    // hint state
+    const hintBtn = document.getElementById('hint-btn');
+    const hintText = document.getElementById('hint-text');
+    if (hintUsed[current]) {
+      hintText.classList.add('show');
+      hintBtn.disabled = true;
+    } else {
+      hintText.classList.remove('show');
+      hintBtn.disabled = hintsLeft === 0;
+    }
+
+    // options
+    const letters = ['A', 'B', 'C', 'D'];
+    const opts = document.getElementById('options');
+    opts.innerHTML = r.options.map((opt, i) => `
+      <button class="opt-btn ${getOptClass(i)}" onclick="chooseAnswer(${i})" ${answered[current] !== null ? 'disabled' : ''}>
+        <span class="opt-letter">${letters[i]}.</span>${opt}
+      </button>
+    `).join('');
+
+    // feedback
+    const fb = document.getElementById('feedback');
+    if (answered[current] !== null) {
+      const isCorrect = answered[current] === r.answer;
+      fb.className = `feedback ${isCorrect ? 'correct' : 'wrong'}`;
+      fb.style.display = 'block';
+      fb.textContent = isCorrect
+        ? `✓ Tepat! ${r.explanation}`
+        : `✗ Belum tepat. ${r.explanation}`;
+    } else {
+      fb.style.display = 'none';
+    }
+
+    // nav
+    document.getElementById('prev-btn').disabled = current === 0;
+    document.getElementById('next-btn').disabled = answered[current] === null;
+    document.getElementById('next-btn').textContent = current === RIDDLES.length - 1
+      ? 'Lihat Hasil →'
+      : 'Selanjutnya →';
+
+    // card anim
+    const card = document.getElementById('riddle-card');
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = 'fadeUp .4s ease';
+  }
+
+  function getOptClass(i) {
+    if (answered[current] === null) return '';
+    if (i === RIDDLES[current].answer) return 'correct';
+    if (i === answered[current]) return 'wrong';
+    return 'reveal';
+  }
+
+  window.chooseAnswer = function(i) {
+    if (answered[current] !== null) return;
+    answered[current] = i;
+    const isCorrect = i === RIDDLES[current].answer;
+    if (isCorrect) {
+      score += hintUsed[current] ? 75 : 100;
+      correct++;
+    }
+    renderQuestion();
+  };
+
+  window.useHint = function() {
+    if (hintsLeft === 0 || hintUsed[current] || answered[current] !== null) return;
+    hintsLeft--;
+    hintUsed[current] = true;
+    document.getElementById('hint-text').classList.add('show');
+    document.getElementById('hint-btn').disabled = true;
+    document.getElementById('hud-hint').textContent = hintsLeft;
+    document.getElementById('hint-left').textContent = hintsLeft;
+  };
+
+  window.nextQ = function() {
+    if (current === RIDDLES.length - 1) { showResult(); return; }
+    current++;
+    renderQuestion();
+  };
+
+  window.prevQ = function() {
+    if (current === 0) return;
+    current--;
+    renderQuestion();
+  };
+
+  function showResult() {
+    document.getElementById('game-screen').style.display = 'none';
+    const rs = document.getElementById('result-screen');
+    rs.style.display = 'block';
+
+    const pct = Math.round((correct / RIDDLES.length) * 100);
+    const maxScore = RIDDLES.length * 100;
+
+    let icon, title, sub, grade, gradeColor;
+    if (pct >= 90) {
+      icon='🏆'; title='Luar Biasa!'; grade='S — Master Riddle'; gradeColor='var(--gold)';
+      sub = `Kamu menjawab ${correct} dari ${RIDDLES.length} soal dengan benar. Tidak ada yang tersembunyi darimu.`;
+    } else if (pct >= 70) {
+      icon='🦋'; title='Bagus Sekali!'; grade='A — Sherlock Mode'; gradeColor='#9B8ECC';
+      sub = `${correct} dari ${RIDDLES.length} soal benar. Intuisimu tajam seperti pena.`;
+    } else if (pct >= 50) {
+      icon='✍️'; title='Lumayan!'; grade='B — Penulis Penasaran'; gradeColor='var(--silver)';
+      sub = `${correct} dari ${RIDDLES.length} soal benar. Terus latih kepekaan membacamu.`;
+    } else {
+      icon='📖'; title='Tetap Semangat!'; grade='C — Masih Belajar'; gradeColor='var(--silver-dim)';
+      sub = `${correct} dari ${RIDDLES.length} soal benar. Coba baca narasinya lebih teliti.`;
+    }
+
+    document.getElementById('res-icon').textContent = icon;
+    document.getElementById('res-title').textContent = title;
+    document.getElementById('res-score').textContent = score;
+    document.getElementById('res-sub').textContent = sub;
+    const gradeEl = document.getElementById('res-grade');
+    gradeEl.textContent = grade;
+    gradeEl.style.borderColor = gradeColor;
+    gradeEl.style.color = gradeColor;
+
+    rs.style.paddingTop = '8rem';
+  }
+
+  window.restartGame = function() {
+    current = 0; score = 0; correct = 0; hintsLeft = 3;
+    answered = new Array(RIDDLES.length).fill(null);
+    hintUsed = new Array(RIDDLES.length).fill(false);
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    renderQuestion();
+  };
+
+  // init
+  renderQuestion();
+
+  // ── STARS ──
+  const cv=document.getElementById('stars'),cx=cv.getContext('2d');
+  let st=[];
+  function rsz(){cv.width=innerWidth;cv.height=innerHeight;}
+  function initSt(){st=[];for(let i=0;i<220;i++)st.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.2+.2,o:Math.random()*.7+.1,tw:Math.random()*Math.PI*2});}
+  function drwSt(){cx.clearRect(0,0,cv.width,cv.height);st.forEach(s=>{s.tw+=.007;const op=s.o*(.55+.45*Math.sin(s.tw));cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fillStyle=`rgba(200,200,230,${op})`;cx.fill();});requestAnimationFrame(drwSt);}
+  rsz();initSt();drwSt();
+  window.addEventListener('resize',()=>{rsz();initSt();});
+
+  // ── CURSOR ──
+  const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+  (function anim(){cur.style.left=mx+'px';cur.style.top=my+'px';rx+=(mx-rx)*.14;ry+=(my-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.width='14px';cur.style.height='14px';ring.style.width='48px';ring.style.height='48px';ring.style.opacity='.22';});
+    el.addEventListener('mouseleave',()=>{cur.style.width='8px';cur.style.height='8px';ring.style.width='32px';ring.style.height='32px';ring.style.opacity='.4';});
+  });
+</script>
+</body>
+</html>

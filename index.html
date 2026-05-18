@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wattpad Sanctuary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Raleway:wght@200;300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --void: #050508;
+      --deep: #0A0A12;
+      --surface: #0F0F1A;
+      --surface2: #141420;
+      --silver: #C8C8D8;
+      --silver-dim: #7A7A8E;
+      --white: #F0F0F8;
+      --gold: #C9A84C;
+      --gold-dim: #8A6E2E;
+      --glow: #7B6EAE;
+      --border: rgba(200,200,216,0.08);
+      --border-bright: rgba(200,200,216,0.2);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--void);
+      color: var(--silver);
+      font-family: 'Raleway', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    #cur { position:fixed; width:8px; height:8px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .3s,height .3s; }
+    #cur-ring { position:fixed; width:32px; height:32px; border:1px solid var(--gold); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); opacity:.4; transition:width .3s,height .3s; }
+
+    /* STARS */
+    #stars-canvas { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    /* NOISE */
+    body::after {
+      content:''; position:fixed; inset:0; z-index:1;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events:none; opacity:.5;
+    }
+
+    /* NAV */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:1.4rem 3.5rem;
+      background:linear-gradient(to bottom, rgba(5,5,8,.95), transparent);
+    }
+    .nav-logo {
+      font-family:'Cinzel',serif; font-size:1.1rem; font-weight:700;
+      letter-spacing:.25em; text-transform:uppercase;
+      color:var(--white); text-decoration:none;
+      display:flex; align-items:center; gap:.6rem;
+    }
+    .nav-logo .bfly { font-size:1.3rem; filter:drop-shadow(0 0 6px var(--glow)); }
+    .nav-links { display:flex; gap:2.5rem; list-style:none; }
+    .nav-links a {
+      font-size:.68rem; font-weight:400; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--silver-dim); text-decoration:none; transition:color .3s; position:relative;
+    }
+    .nav-links a::after {
+      content:''; position:absolute; bottom:-4px; left:0; right:0;
+      height:1px; background:var(--gold);
+      transform:scaleX(0); transform-origin:center; transition:transform .4s;
+    }
+    .nav-links a:hover { color:var(--white); }
+    .nav-links a:hover::after { transform:scaleX(1); }
+    .nav-join {
+      font-size:.65rem; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--gold); border:1px solid var(--gold-dim);
+      padding:.5rem 1.3rem; text-decoration:none; transition:all .35s; position:relative; overflow:hidden;
+    }
+    .nav-join::before {
+      content:''; position:absolute; inset:0; background:var(--gold);
+      transform:scaleX(0); transform-origin:left; transition:transform .35s; z-index:-1;
+    }
+    .nav-join:hover { color:var(--void); }
+    .nav-join:hover::before { transform:scaleX(1); }
+
+    /* HERO */
+    .hero {
+      position:relative; z-index:10;
+      min-height:100vh;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:8rem 2rem 5rem; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; inset:0; z-index:1;
+      background:radial-gradient(ellipse 70% 60% at 50% 50%, transparent 30%, var(--void) 100%);
+      pointer-events:none;
+    }
+    .hero-glow {
+      position:absolute; top:50%; left:50%; transform:translate(-50%,-55%);
+      width:600px; height:600px;
+      background:radial-gradient(circle, rgba(123,110,174,.18) 0%, transparent 70%);
+      pointer-events:none; z-index:1;
+      animation:pulseGlow 5s ease-in-out infinite alternate;
+    }
+    @keyframes pulseGlow {
+      from { opacity:.6; transform:translate(-50%,-55%) scale(1); }
+      to   { opacity:1;  transform:translate(-50%,-55%) scale(1.12); }
+    }
+
+    .butterfly-svg {
+      position:relative; z-index:2;
+      width:210px; margin-bottom:2.5rem;
+      filter:drop-shadow(0 0 30px rgba(123,110,174,.5)) drop-shadow(0 0 80px rgba(123,110,174,.2));
+      opacity:0; animation:bflyIn 1.8s ease .3s forwards;
+    }
+    @keyframes bflyIn {
+      0%   { opacity:0; transform:translateY(24px) scale(.9); }
+      60%  { opacity:1; }
+      100% { opacity:1; transform:translateY(0) scale(1); }
+    }
+    .butterfly-svg.floating { animation:bflyFloat 6s ease-in-out infinite; }
+    @keyframes bflyFloat {
+      0%,100% { transform:translateY(0) rotate(0deg); }
+      33%      { transform:translateY(-12px) rotate(1.5deg); }
+      66%      { transform:translateY(-5px) rotate(-1deg); }
+    }
+
+    .hero-eyebrow {
+      position:relative; z-index:2;
+      font-size:.65rem; letter-spacing:.35em; text-transform:uppercase;
+      color:var(--gold); margin-bottom:1.2rem;
+      opacity:0; animation:fadeUp .8s ease 1s forwards;
+    }
+    .hero-title {
+      position:relative; z-index:2;
+      font-family:'Cinzel',serif;
+      font-size:clamp(3rem,9vw,7.5rem); font-weight:900;
+      letter-spacing:.12em; text-transform:uppercase; line-height:1;
+      color:var(--white);
+      text-shadow:0 0 60px rgba(123,110,174,.45), 0 0 140px rgba(123,110,174,.15);
+      margin-bottom:.7rem;
+      opacity:0; animation:fadeUp .8s ease 1.2s forwards;
+    }
+    .hero-subtitle {
+      position:relative; z-index:2;
+      font-family:'Cinzel',serif;
+      font-size:clamp(.85rem,1.8vw,1.15rem); font-weight:400;
+      letter-spacing:.3em; text-transform:uppercase;
+      color:var(--silver-dim); margin-bottom:2rem;
+      opacity:0; animation:fadeUp .8s ease 1.4s forwards;
+    }
+    .hero-desc {
+      position:relative; z-index:2;
+      font-family:'Crimson Pro',serif; font-size:1.15rem; font-style:italic;
+      line-height:1.85; color:var(--silver-dim);
+      max-width:520px; margin:0 auto 3rem;
+      opacity:0; animation:fadeUp .8s ease 1.6s forwards;
+    }
+    .hero-actions {
+      position:relative; z-index:2;
+      display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;
+      opacity:0; animation:fadeUp .8s ease 1.8s forwards;
+    }
+    .btn-gold {
+      font-family:'Cinzel',serif; font-size:.65rem; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--void); background:var(--gold);
+      padding:.85rem 2.2rem; text-decoration:none; transition:all .35s;
+    }
+    .btn-gold:hover { background:var(--white); transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,168,76,.35); }
+    .btn-ghost {
+      font-family:'Cinzel',serif; font-size:.65rem; letter-spacing:.2em; text-transform:uppercase;
+      color:var(--white); border:1px solid var(--border-bright);
+      padding:.85rem 2.2rem; text-decoration:none; transition:all .35s;
+    }
+    .btn-ghost:hover { border-color:var(--silver); background:rgba(255,255,255,.04); transform:translateY(-2px); }
+
+    .hero-stats {
+      position:relative; z-index:2;
+      display:flex; gap:3rem; justify-content:center;
+      margin-top:4rem; padding-top:2.5rem;
+      border-top:1px solid var(--border);
+      opacity:0; animation:fadeUp .8s ease 2.1s forwards;
+    }
+    .stat { text-align:center; }
+    .stat-n { font-family:'Cinzel',serif; font-size:2rem; font-weight:700; color:var(--white); line-height:1; }
+    .stat-l { font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--silver-dim); margin-top:.4rem; }
+
+    .scroll-hint {
+      position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+      z-index:2; display:flex; flex-direction:column; align-items:center; gap:.5rem;
+      opacity:0; animation:fadeIn 1s ease 2.6s forwards;
+    }
+    .scroll-hint span { font-size:.58rem; letter-spacing:.2em; text-transform:uppercase; color:var(--silver-dim); }
+    .scroll-line {
+      width:1px; height:38px;
+      background:linear-gradient(to bottom, var(--silver-dim), transparent);
+      animation:scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity:.3; } 50% { opacity:1; }
+    }
+
+    /* DIVIDER */
+    .divider {
+      position:relative; z-index:10;
+      display:flex; align-items:center; gap:1.5rem; padding:0 3.5rem;
+    }
+    .divider-line { flex:1; height:1px; background:var(--border); }
+    .divider-icon { font-size:1rem; color:var(--gold); opacity:.55; }
+
+    /* SECTION BASE */
+    section { position:relative; z-index:10; padding:6rem 3.5rem; }
+    .sec-label {
+      display:inline-flex; align-items:center; gap:.7rem;
+      font-size:.6rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold);
+      margin-bottom:1rem;
+    }
+    .sec-label::before { content:''; display:block; width:24px; height:1px; background:var(--gold); }
+    .sec-title {
+      font-family:'Cinzel',serif;
+      font-size:clamp(1.6rem,3.5vw,2.8rem); font-weight:700;
+      color:var(--white); line-height:1.2; max-width:560px;
+    }
+    .sec-title em { font-style:italic; color:var(--gold); }
+
+    /* UPDATES */
+    .updates-bg {
+      background:linear-gradient(to bottom, var(--void), var(--deep));
+      border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    }
+    .updates-layout { display:grid; grid-template-columns:1fr 1.6fr; gap:3rem; margin-top:3rem; }
+    .update-card {
+      background:var(--surface); border:1px solid var(--border);
+      padding:2rem; position:relative; overflow:hidden;
+      transition:transform .35s, border-color .35s, box-shadow .35s;
+    }
+    .update-card::before {
+      content:''; position:absolute; top:0; left:0;
+      width:2px; height:0; background:var(--gold); transition:height .5s;
+    }
+    .update-card:hover { transform:translateY(-4px); border-color:rgba(201,168,76,.25); box-shadow:0 16px 48px rgba(0,0,0,.4); }
+    .update-card:hover::before { height:100%; }
+    .u-tag { font-size:.6rem; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:.7rem; }
+    .u-title { font-family:'Cinzel',serif; font-size:.95rem; font-weight:600; color:var(--white); line-height:1.4; margin-bottom:.6rem; }
+    .u-text { font-family:'Crimson Pro',serif; font-size:.95rem; line-height:1.7; color:var(--silver-dim); }
+    .u-date { margin-top:1.2rem; font-size:.62rem; letter-spacing:.1em; color:rgba(122,122,142,.45); }
+    .updates-list { display:flex; flex-direction:column; gap:1rem; }
+
+    /* QUOTE */
+    .quote-sec {
+      text-align:center; padding:7rem 3.5rem;
+      background:var(--surface);
+      border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+      position:relative; overflow:hidden;
+    }
+    .quote-sec::before {
+      content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      width:500px; height:500px;
+      background:radial-gradient(circle, rgba(123,110,174,.08) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    .q-bfly { font-size:2.5rem; display:block; margin-bottom:1.8rem; filter:drop-shadow(0 0 12px var(--glow)); opacity:.5; animation:bflyFloat 5s ease-in-out infinite; }
+    #q-text {
+      font-family:'Crimson Pro',serif;
+      font-size:clamp(1.35rem,3vw,2.1rem); font-style:italic; font-weight:300;
+      color:var(--white); line-height:1.65; max-width:680px; margin:0 auto 1.2rem;
+      transition:opacity .4s;
+    }
+    #q-author { font-size:.65rem; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:2.5rem; transition:opacity .4s; }
+    .q-btn {
+      display:inline-flex; align-items:center; gap:.6rem;
+      font-family:'Cinzel',serif; font-size:.6rem; letter-spacing:.18em; text-transform:uppercase;
+      color:var(--silver-dim); background:none; border:1px solid var(--border);
+      padding:.6rem 1.6rem; cursor:none; transition:all .3s;
+    }
+    .q-btn:hover { border-color:var(--gold); color:var(--gold); }
+    .q-btn svg { transition:transform .6s; }
+    .q-btn:hover svg { transform:rotate(180deg); }
+
+    /* FEATURES */
+    .features-bg { background:var(--void); }
+    .features-head { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:end; margin-bottom:3.5rem; }
+    .features-tagline { font-family:'Crimson Pro',serif; font-style:italic; font-size:1.05rem; line-height:1.8; color:var(--silver-dim); }
+    .features-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); }
+    .feat {
+      background:var(--void); padding:2.5rem 2rem;
+      display:flex; flex-direction:column; gap:1.2rem;
+      text-decoration:none; color:var(--silver); position:relative; overflow:hidden;
+    }
+    .feat::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg, var(--surface2), var(--surface));
+      transform:translateY(100%); transition:transform .45s cubic-bezier(.4,0,.2,1); z-index:0;
+    }
+    .feat > * { position:relative; z-index:1; }
+    .feat:hover::after { transform:translateY(0); }
+    .feat-icon { width:44px; height:44px; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.2rem; transition:all .4s; }
+    .feat:hover .feat-icon { border-color:var(--gold); box-shadow:0 0 16px rgba(201,168,76,.2); }
+    .feat-name { font-family:'Cinzel',serif; font-size:.9rem; font-weight:600; color:var(--white); }
+    .feat-desc { font-size:.8rem; line-height:1.65; color:var(--silver-dim); transition:color .4s; }
+    .feat:hover .feat-desc { color:var(--silver); }
+    .feat-arrow { margin-top:auto; color:var(--border); font-size:1.1rem; transition:all .4s; }
+    .feat:hover .feat-arrow { color:var(--gold); transform:translateX(5px); }
+
+    /* MEMBERS */
+    .members-bg { background:var(--deep); border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .members-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:3rem; }
+    .member-card {
+      background:var(--surface); border:1px solid var(--border);
+      padding:2rem; display:flex; gap:1.2rem; align-items:flex-start;
+      transition:transform .35s, border-color .35s, box-shadow .35s;
+      position:relative; overflow:hidden;
+    }
+    .member-card::before {
+      content:''; position:absolute; bottom:0; left:0; right:0;
+      height:1px; background:linear-gradient(to right, transparent, var(--gold), transparent);
+      transform:scaleX(0); transition:transform .5s;
+    }
+    .member-card:hover { transform:translateY(-4px); border-color:rgba(201,168,76,.2); box-shadow:0 12px 40px rgba(0,0,0,.5); }
+    .member-card:hover::before { transform:scaleX(1); }
+    .m-avatar {
+      width:54px; height:54px; border-radius:50%; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Cinzel',serif; font-size:1.2rem; font-weight:700; color:var(--void);
+      position:relative; box-shadow:0 0 20px rgba(201,168,76,.3);
+    }
+    .m-badge {
+      position:absolute; bottom:-2px; right:-2px;
+      width:18px; height:18px; border-radius:50%;
+      background:var(--void); border:1px solid var(--gold);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.55rem; color:var(--gold);
+    }
+    .m-name { font-family:'Cinzel',serif; font-size:.92rem; font-weight:600; color:var(--white); }
+    .m-role { font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin-top:.25rem; }
+    .m-bio { font-family:'Crimson Pro',serif; font-size:.9rem; line-height:1.65; color:var(--silver-dim); margin-top:.6rem; }
+
+    /* FOOTER */
+    footer {
+      position:relative; z-index:10;
+      background:var(--void); border-top:1px solid var(--border);
+      padding:3rem 3.5rem;
+      display:flex; justify-content:space-between; align-items:center; gap:2rem; flex-wrap:wrap;
+    }
+    .f-logo {
+      font-family:'Cinzel',serif; font-size:1.15rem; font-weight:700;
+      letter-spacing:.2em; text-transform:uppercase; color:var(--white);
+      display:flex; align-items:center; gap:.5rem;
+    }
+    .f-logo .bfly { color:var(--gold); filter:drop-shadow(0 0 6px var(--glow)); }
+    .f-center { display:flex; flex-direction:column; align-items:center; gap:1rem; }
+    .f-socials { display:flex; gap:.7rem; }
+    .f-social {
+      width:36px; height:36px; border-radius:50%;
+      border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--silver-dim); text-decoration:none; transition:all .3s;
+    }
+    .f-social:hover { border-color:var(--gold); color:var(--gold); transform:translateY(-3px); box-shadow:0 6px 20px rgba(201,168,76,.2); }
+    .f-copy { font-size:.63rem; letter-spacing:.1em; color:rgba(122,122,142,.4); text-align:center; }
+    .f-links { display:flex; gap:1.5rem; list-style:none; }
+    .f-links a { font-size:.65rem; letter-spacing:.15em; text-transform:uppercase; color:var(--silver-dim); text-decoration:none; transition:color .3s; }
+    .f-links a:hover { color:var(--gold); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+    .reveal.vis { opacity:1; transform:none; }
+
+    /* MOBILE */
+    @media (max-width:900px) {
+      nav { padding:1.2rem 1.5rem; }
+      .nav-links { display:none; }
+      section { padding:4rem 1.5rem; }
+      .updates-layout { grid-template-columns:1fr; }
+      .features-head { grid-template-columns:1fr; gap:1rem; }
+      .features-grid { grid-template-columns:repeat(2,1fr); }
+      .members-grid { grid-template-columns:1fr; }
+      footer { flex-direction:column; align-items:center; text-align:center; }
+      .hero-stats { gap:1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#"><span class="bfly">🦋</span> Sanctuary</a>
+  <ul class="nav-links">
+    <li><a href="#updates">Berita</a></li>
+    <li><a href="#features">Fitur</a></li>
+    <li><a href="#members">Member</a></li>
+    <li><a href="#quotes">Quotes</a></li>
+  </ul>
+  <a href="#features" class="nav-join">Jelajahi →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+
+  <svg id="b-hero" class="butterfly-svg" viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M100 80 C80 55,30 20,10 35 C-5 48,20 90,50 100 C65 105,85 95,100 80Z" fill="url(#lw1)" stroke="rgba(200,200,216,0.15)" stroke-width=".5"/>
+    <path d="M100 80 C82 65,40 50,25 60 C15 67,30 88,55 92 C72 95,90 87,100 80Z" fill="url(#lw2)" stroke="rgba(200,200,216,0.08)" stroke-width=".3"/>
+    <path d="M100 80 C120 55,170 20,190 35 C205 48,180 90,150 100 C135 105,115 95,100 80Z" fill="url(#rw1)" stroke="rgba(200,200,216,0.15)" stroke-width=".5"/>
+    <path d="M100 80 C118 65,160 50,175 60 C185 67,170 88,145 92 C128 95,110 87,100 80Z" fill="url(#rw2)" stroke="rgba(200,200,216,0.08)" stroke-width=".3"/>
+    <ellipse cx="100" cy="85" rx="3.5" ry="18" fill="url(#bd)"/>
+    <path d="M100 67 Q88 45 80 35" stroke="rgba(200,200,216,0.4)" stroke-width=".8" fill="none"/>
+    <circle cx="80" cy="35" r="2" fill="#C9A84C" opacity=".7"/>
+    <path d="M100 67 Q112 45 120 35" stroke="rgba(200,200,216,0.4)" stroke-width=".8" fill="none"/>
+    <circle cx="120" cy="35" r="2" fill="#C9A84C" opacity=".7"/>
+    <path d="M100 80 L45 55 M100 80 L35 75 M100 80 L55 98" stroke="rgba(200,200,216,0.1)" stroke-width=".4"/>
+    <path d="M100 80 L155 55 M100 80 L165 75 M100 80 L145 98" stroke="rgba(200,200,216,0.1)" stroke-width=".4"/>
+    <defs>
+      <linearGradient id="lw1" x1="10" y1="35" x2="100" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#3D3060" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#8B7AAE" stop-opacity=".7"/>
+      </linearGradient>
+      <linearGradient id="lw2" x1="25" y1="60" x2="100" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#C9A84C" stop-opacity=".15"/>
+        <stop offset="100%" stop-color="#7B6EAE" stop-opacity=".3"/>
+      </linearGradient>
+      <linearGradient id="rw1" x1="190" y1="35" x2="100" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#3D3060" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#8B7AAE" stop-opacity=".7"/>
+      </linearGradient>
+      <linearGradient id="rw2" x1="175" y1="60" x2="100" y2="80" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#C9A84C" stop-opacity=".15"/>
+        <stop offset="100%" stop-color="#7B6EAE" stop-opacity=".3"/>
+      </linearGradient>
+      <linearGradient id="bd" x1="100" y1="67" x2="100" y2="103" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#C9A84C" stop-opacity=".9"/>
+        <stop offset="100%" stop-color="#3D3060" stop-opacity=".7"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <p class="hero-eyebrow">Komunitas Wattpad</p>
+  <h1 class="hero-title">Sanctuary</h1>
+  <p class="hero-subtitle">Where Stories Find Their Wings</p>
+  <p class="hero-desc">
+    Lebih dari sekadar grup — kami adalah tempat berlindung bagi para penulis, pembaca, dan jiwa-jiwa yang percaya bahwa kata-kata bisa mengubah dunia.
+  </p>
+  <div class="hero-actions">
+    <a href="#features" class="btn-gold">Jelajahi Komunitas</a>
+    <a href="#updates" class="btn-ghost">Berita Terbaru</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-n">200+</div><div class="stat-l">Member Aktif</div></div>
+    <div class="stat"><div class="stat-n">∞</div><div class="stat-l">Cerita & Karya</div></div>
+    <div class="stat"><div class="stat-n">1</div><div class="stat-l">Komunitas Solid</div></div>
+  </div>
+  <div class="scroll-hint"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-icon">🦋</div><div class="divider-line"></div></div>
+
+<!-- UPDATES -->
+<section class="updates-bg" id="updates">
+  <div class="sec-label">Terbaru</div>
+  <h2 class="sec-title">Berita &amp; <em>Update</em> Grup</h2>
+  <div class="updates-layout reveal">
+    <div class="update-card">
+      <div class="u-tag">📌 Pinned</div>
+      <div class="u-title">Selamat Datang di Website Resmi Sanctuary!</div>
+      <div class="u-text">Akhirnya komunitas kita punya rumah digital sendiri. Ini akan jadi pusat info, game, menfess, dan semua hal seru yang biasa kita lakuin di grup.</div>
+      <div class="u-date">Mei 2026</div>
+    </div>
+    <div class="updates-list">
+      <div class="update-card">
+        <div class="u-tag">🎉 Event</div>
+        <div class="u-title">Mini Event: Caption Battle #3 Dibuka!</div>
+        <div class="u-text">Yuk ikutan caption battle edisi terbaru. Hadiahnya… kehormatan abadi di Hall of Fame grup. 😹</div>
+        <div class="u-date">2 hari lalu</div>
+      </div>
+      <div class="update-card">
+        <div class="u-tag">📢 Pengumuman</div>
+        <div class="u-title">Menfess Bulan Ini Sudah Dibuka</div>
+        <div class="u-text">Kirim menfess kalian via form yang tersedia. Dijamin aman, dijamin ngakak, dijamin dapet reply dari admin. Atau mungkin tidak.</div>
+        <div class="u-date">5 hari lalu</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-icon">✦</div><div class="divider-line"></div></div>
+
+<!-- QUOTE -->
+<section class="quote-sec" id="quotes">
+  <span class="q-bfly">🦋</span>
+  <p id="q-text">"Setiap cerita dimulai dengan satu kalimat berani."</p>
+  <p id="q-author">— Anonim</p>
+  <button class="q-btn" onclick="refreshQuote()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+    </svg>
+    Quote Baru
+  </button>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-icon">🦋</div><div class="divider-line"></div></div>
+
+<!-- FEATURES -->
+<section class="features-bg" id="features">
+  <div class="features-head reveal">
+    <div>
+      <div class="sec-label">Navigasi</div>
+      <h2 class="sec-title">Semua yang Ada<br>di <em>Sanctuary</em></h2>
+    </div>
+    <p class="features-tagline">Dari game seru sampai menfess anonymous, dari mini event sampai koleksi quotes — semua ada di sini, dikurasi khusus buat warga Sanctuary.</p>
+  </div>
+  <div class="features-grid reveal">
+    <a href="riddle.html" class="feat">
+      <div class="feat-icon">🎮</div>
+      <div class="feat-name">Game</div>
+      <div class="feat-desc">Main bareng, challenge seru, dan kompetisi antar member yang bikin komunitas makin hidup.</div>
+      <div class="feat-arrow">→</div>
+    </a>
+    <a href="#" class="feat">
+      <div class="feat-icon">🎪</div>
+      <div class="feat-name">Mini Event</div>
+      <div class="feat-desc">Event kecil tapi memorable — dari writing challenge sampai trivia malam minggu.</div>
+      <div class="feat-arrow">→</div>
+    </a>
+    <a href="menfess.html" class="feat">
+      <div class="feat-icon">💌</div>
+      <div class="feat-name">Menfess</div>
+      <div class="feat-desc">Curhatan, pesan rahasia, atau sekadar iseng — kirim tanpa nama, dibaca semua orang.</div>
+      <div class="feat-arrow">→</div>
+    </a>
+    <a href="quotes.html" class="feat">
+      <div class="feat-icon">✍️</div>
+      <div class="feat-name">Quotes</div>
+      <div class="feat-desc">Kumpulan kata-kata berharga dari penulis favoritmu dan dari dalam Sanctuary sendiri.</div>
+      <div class="feat-arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-icon">✦</div><div class="divider-line"></div></div>
+
+<!-- MEMBERS -->
+<section class="members-bg" id="members">
+  <div class="sec-label">Hall of Fame</div>
+  <h2 class="sec-title">Mereka yang <em>Berjasa</em></h2>
+  <div class="members-grid reveal">
+    <div class="member-card">
+      <div class="m-avatar" style="background:linear-gradient(135deg,#C9A84C,#8A6E2E);">A<span class="m-badge">★</span></div>
+      <div>
+        <div class="m-name">Nama Admin 1</div>
+        <div class="m-role">Founder & Admin Utama</div>
+        <div class="m-bio">Yang pertama kali bikin grup ini dan jadi alasan kita semua kenal satu sama lain.</div>
+      </div>
+    </div>
+    <div class="member-card">
+      <div class="m-avatar" style="background:linear-gradient(135deg,#7B6EAE,#3D3060);">B<span class="m-badge">♛</span></div>
+      <div>
+        <div class="m-name">Nama Admin 2</div>
+        <div class="m-role">Co-Admin & Event Maker</div>
+        <div class="m-bio">Otak di balik semua event seru yang bikin Sanctuary lebih dari sekadar grup biasa.</div>
+      </div>
+    </div>
+    <div class="member-card">
+      <div class="m-avatar" style="background:linear-gradient(135deg,#8B8B9E,#3D3D50);">C<span class="m-badge">✦</span></div>
+      <div>
+        <div class="m-name">Honored Member</div>
+        <div class="m-role">Kontributor Terbaik</div>
+        <div class="m-bio">Member yang kontribusinya luar biasa — selalu aktif dan jadi semangat Sanctuary.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo"><span class="bfly">🦋</span> Sanctuary</div>
+  <div class="f-center">
+    <div class="f-socials">
+      <a href="#" class="f-social" title="Instagram">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".5" fill="currentColor"/>
+        </svg>
+      </a>
+      <a href="#" class="f-social" title="TikTok">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.74a4.85 4.85 0 01-1.01-.05z"/>
+        </svg>
+      </a>
+      <a href="#" class="f-social" title="X">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+      </a>
+      <a href="#" class="f-social" title="Facebook">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+        </svg>
+      </a>
+      <a href="#" class="f-social" title="Wattpad">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M4 4h3l3 10 2.5-7H15l2.5 7L20.5 4H24L19 20h-3l-2.5-7L11 20H8L4 4z"/>
+        </svg>
+      </a>
+    </div>
+    <div class="f-copy">© Sanctuary Project 2026 — Komunitas Wattpad</div>
+  </div>
+  <ul class="f-links">
+    <li><a href="#updates">Berita</a></li>
+    <li><a href="#features">Fitur</a></li>
+    <li><a href="#members">Member</a></li>
+  </ul>
+</footer>
+
+<script>
+  /* STARFIELD */
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < 300; i++) {
+      stars.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 1.3 + .2, o: Math.random() * .7 + .1,
+        tw: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.tw += .007;
+      const op = s.o * (.55 + .45 * Math.sin(s.tw));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,200,230,${op})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  resize(); initStars(); drawStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  /* CURSOR */
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('cur-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function animCur() {
+    cur.style.left = mx+'px'; cur.style.top = my+'px';
+    rx += (mx-rx)*.14; ry += (my-ry)*.14;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(animCur);
+  })();
+  document.querySelectorAll('a,button').forEach(el => {
+    el.addEventListener('mouseenter', () => { cur.style.width='14px'; cur.style.height='14px'; ring.style.width='50px'; ring.style.height='50px'; ring.style.opacity='.22'; });
+    el.addEventListener('mouseleave', () => { cur.style.width='8px'; cur.style.height='8px'; ring.style.width='32px'; ring.style.height='32px'; ring.style.opacity='.4'; });
+  });
+
+  /* BUTTERFLY entrance → float */
+  const bh = document.getElementById('b-hero');
+  bh.addEventListener('animationend', () => {
+    bh.style.opacity = '1';
+    bh.style.animation = 'bflyFloat 6s ease-in-out infinite';
+  }, { once: true });
+
+  /* SCROLL REVEAL */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(r => obs.observe(r));
+
+  /* QUOTES */
+  const quotes = [
+    { t: "Setiap cerita dimulai dengan satu kalimat berani.", a: "Anonim" },
+    { t: "Menulis adalah cara jiwa berbicara tanpa suara.", a: "Sanctuary" },
+    { t: "Di antara bintang-bintang, cerita kita yang paling terang.", a: "Sanctuary" },
+    { t: "Buku adalah jendela; imajinasi adalah kuncinya.", a: "Anonim" },
+    { t: "Pembaca yang baik adalah penulis yang sedang menunggu.", a: "Anonim" },
+    { t: "Sayap kupu-kupu terbuat dari kata-kata yang berani terbang.", a: "Sanctuary" },
+    { t: "Kata-kata bisa membangun dunia yang belum pernah ada.", a: "Sanctuary" },
+  ];
+  let qi = 0;
+  function refreshQuote() {
+    const t = document.getElementById('q-text'), a = document.getElementById('q-author');
+    t.style.opacity='0'; a.style.opacity='0';
+    setTimeout(() => {
+      qi = (qi+1) % quotes.length;
+      t.textContent = `"${quotes[qi].t}"`;
+      a.textContent = `— ${quotes[qi].a}`;
+      t.style.opacity='1'; a.style.opacity='1';
+    }, 400);
+  }
+</script>
+</body>
+</html>
